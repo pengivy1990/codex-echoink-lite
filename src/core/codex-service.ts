@@ -97,6 +97,9 @@ const SERVER_REQUEST_METHODS = [
   "mcpServer/elicitation/request"
 ];
 
+const ACCOUNT_READ_TIMEOUT_MS = 15000;
+const MODEL_LIST_TIMEOUT_MS = 30000;
+
 export class CodexService {
   private client: CodexRpcClient | null = null;
   private initResult: any = null;
@@ -163,8 +166,8 @@ export class CodexService {
     }
 
     const [account, models, skills] = await Promise.all([
-      this.safeRequest("account/read", { refreshToken: options.refreshToken === true }, options.refreshToken ? 15000 : 3000, errors),
-      this.safeRequest("model/list", { cursor: null }, 3000, errors),
+      this.safeRequest("account/read", { refreshToken: options.refreshToken === true }, ACCOUNT_READ_TIMEOUT_MS, errors),
+      this.safeRequest("model/list", { cursor: null }, MODEL_LIST_TIMEOUT_MS, errors),
       Promise.resolve({ data: this.cachedSkills })
     ]);
 
@@ -530,6 +533,7 @@ function codexCommandCandidates(home: string, envPath: string): string[] {
 }
 
 function codexCommandCandidateList(home: string, envPath: string, platform: string, appData: string, programData: string): string[] {
+  const candidatePath = platform === "win32" ? path.win32 : path.posix;
   const windowsCandidates = platform === "win32"
     ? [
       appData ? path.win32.join(appData, "npm", "node_modules", "@openai", "codex", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe") : "",
@@ -540,7 +544,7 @@ function codexCommandCandidateList(home: string, envPath: string, platform: stri
     ].filter(Boolean)
     : [];
   return [
-    path.join(home, ".npm-global", "bin", "codex"),
+    candidatePath.join(home, ".npm-global", "bin", "codex"),
     ...codexAppCommandCandidates(home),
     ...windowsCandidates,
     "/opt/homebrew/bin/codex",
@@ -548,20 +552,24 @@ function codexCommandCandidateList(home: string, envPath: string, platform: stri
     ...String(envPath || "")
       .split(path.delimiter)
       .filter(Boolean)
-      .map((part) => path.join(part, "codex"))
+      .map((part) => candidatePath.join(part, "codex"))
   ];
 }
 
 function codexAppCommandCandidates(home: string): string[] {
+  const homePath = home.includes("/") && !home.includes("\\") ? path.posix : path.win32;
   return [
     "/Applications/Codex.app/Contents/Resources/codex",
-    path.join(home, "Applications", "Codex.app", "Contents", "Resources", "codex")
+    homePath.join(home, "Applications", "Codex.app", "Contents", "Resources", "codex")
   ];
 }
 
 function expandHome(value: string, home = os.homedir()): string {
   if (value === "~") return home;
-  if (value.startsWith("~/")) return path.join(home, value.slice(2));
+  if (value.startsWith("~/")) {
+    const relative = value.slice(2);
+    return home.includes("/") && !home.includes("\\") ? path.posix.join(home, relative) : path.join(home, relative);
+  }
   return value;
 }
 

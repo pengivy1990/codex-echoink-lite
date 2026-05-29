@@ -1,6 +1,6 @@
 {
   "name": "codex-echoink-lite",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Codex EchoInk Lite",
   "main": "dist/main.js",
   "scripts": {

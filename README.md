@@ -37,7 +37,7 @@ Some internal source modules from the upstream project are still present so the 
 
 Download the latest release:
 
-[Codex EchoInk Lite v0.7.2](https://github.com/pengivy1990/codex-echoink-lite/releases/tag/v0.7.2)
+[Codex EchoInk Lite v0.7.3](https://github.com/pengivy1990/codex-echoink-lite/releases/tag/v0.7.3)
 
 Manual install:
 
@@ -54,7 +54,7 @@ Manual install:
 3. Restart Obsidian.
 4. Enable `Codex EchoInk Lite` in Community plugins.
 
-You can also download `codex-echoink-lite-0.7.2.zip` from the release and extract it into `.obsidian/plugins/`.
+You can also download `codex-echoink-lite-0.7.3.zip` from the release and extract it into `.obsidian/plugins/`.
 
 ## Requirements
 
@@ -137,7 +137,7 @@ The package script writes:
 - `release/codex-echoink-lite/main.js`
 - `release/codex-echoink-lite/manifest.json`
 - `release/codex-echoink-lite/styles.css`
-- `release/codex-echoink-lite-0.7.2.zip`
+- `release/codex-echoink-lite-0.7.3.zip`
 
 ## Credits
 

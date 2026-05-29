@@ -39,6 +39,7 @@ export function resolveOpenCodeCommand(customPath: string, options: OpenCodeComm
 }
 
 export function openCodeCommandCandidates(home: string, envPath: string, platform: NodeJS.Platform | string = process.platform, appData = process.env.APPDATA ?? "", programData = process.env.ProgramData ?? "C:\\ProgramData"): string[] {
+  const candidatePath = platform === "win32" ? path.win32 : path.posix;
   const windowsCandidates = platform === "win32"
     ? [
       appData ? path.win32.join(appData, "npm", "node_modules", "opencode-ai", "bin", "opencode.exe") : "",
@@ -49,16 +50,16 @@ export function openCodeCommandCandidates(home: string, envPath: string, platfor
     ].filter(Boolean)
     : [];
   return [
-    path.join(home, ".npm-global", "bin", "opencode"),
-    path.join(home, ".bun", "bin", "opencode"),
-    path.join(home, ".local", "bin", "opencode"),
+    candidatePath.join(home, ".npm-global", "bin", "opencode"),
+    candidatePath.join(home, ".bun", "bin", "opencode"),
+    candidatePath.join(home, ".local", "bin", "opencode"),
     ...windowsCandidates,
     "/opt/homebrew/bin/opencode",
     "/usr/local/bin/opencode",
     ...String(envPath || "")
       .split(path.delimiter)
       .filter(Boolean)
-      .map((part) => path.join(part, "opencode"))
+      .map((part) => candidatePath.join(part, "opencode"))
   ];
 }
 
@@ -159,5 +160,10 @@ export function toOpenCodePromptPart(part: AgentPromptPart): TextPartInput | Fil
 }
 
 function expandHome(value: string, home: string): string {
-  return value === "~" || value.startsWith("~/") ? path.join(home, value.slice(2)) : value;
+  if (value === "~") return home;
+  if (value.startsWith("~/")) {
+    const relative = value.slice(2);
+    return home.includes("/") && !home.includes("\\") ? path.posix.join(home, relative) : path.join(home, relative);
+  }
+  return value;
 }

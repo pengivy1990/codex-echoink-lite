@@ -160,9 +160,9 @@ import {
 } from "../review/schedule";
 
 const manifest = JSON.parse(await readFile(path.join(process.cwd(), "manifest.json"), "utf8")) as { id: string; name: string; version: string; author: string };
-assert.equal(manifest.id, "codex-echoink");
-assert.equal(manifest.name, "Codex EchoInk");
-assert.equal(manifest.version, "0.7.2");
+assert.equal(manifest.id, "codex-echoink-lite");
+assert.equal(manifest.name, "Codex EchoInk Lite");
+assert.equal(manifest.version, "0.7.3");
 assert.equal(manifest.author, "AKin-lvyifang");
 assert.equal(manifest.id.includes("obsidian"), false);
 
@@ -271,7 +271,7 @@ const journalTurnOptions = buildCodexKnowledgeTurnOptions({
   permission: "workspace-write",
   writeScope: "journal"
 });
-assert.deepEqual(journalTurnOptions.writableRoots, ["/vault/journal", "/vault/01-日记"]);
+assert.deepEqual(journalTurnOptions.writableRoots, [path.join("/vault", "journal"), path.join("/vault", "01-日记")]);
 assert.equal(turnWatchdogTimeoutForSession(false), CHAT_TURN_WATCHDOG_MS);
 assert.equal(turnWatchdogTimeoutForSession(true), null);
 assert.ok(turnWatchdogTimeoutText(CHAT_TURN_WATCHDOG_MS).includes("重新连接 Codex"));
@@ -919,7 +919,7 @@ try {
     timestamp: 1700000000000,
     index: 1
   });
-  const expectedPath = path.join(clipboardVault, ".obsidian", "plugins", "codex-echoink", "clipboard", "clipboard-1700000000000-1.png");
+  const expectedPath = path.join(clipboardVault, ".obsidian", "plugins", "codex-echoink-lite", "clipboard", "clipboard-1700000000000-1.png");
   assert.deepEqual(attachment, {
     type: "image",
     name: "clipboard-1700000000000-1.png",
@@ -932,16 +932,16 @@ try {
 
 const legacyRawVault = await mkdtemp(path.join(tmpdir(), "codex-legacy-raw-"));
 try {
-  assert.equal(pluginDataDir(legacyRawVault), path.join(legacyRawVault, ".obsidian", "plugins", "codex-echoink"));
+  assert.equal(pluginDataDir(legacyRawVault), path.join(legacyRawVault, ".obsidian", "plugins", "codex-echoink-lite"));
   assert.equal(pluginDataDir(legacyRawVault, "custom-plugin-dir"), path.join(legacyRawVault, ".obsidian", "plugins", "custom-plugin-dir"));
   const legacyRawPath = path.join(legacyRawVault, ".obsidian", "plugins", "obsidian-codex", "raw", "legacy.txt");
   await mkdir(path.dirname(legacyRawPath), { recursive: true });
   await writeFile(legacyRawPath, "legacy raw text", "utf8");
-  assert.equal(await readRawText(legacyRawVault, "raw/legacy.txt", "codex-echoink"), "legacy raw text");
-  const currentRawPath = path.join(legacyRawVault, ".obsidian", "plugins", "codex-echoink", "raw", "legacy.txt");
+  assert.equal(await readRawText(legacyRawVault, "raw/legacy.txt", "codex-echoink-lite"), "legacy raw text");
+  const currentRawPath = path.join(legacyRawVault, ".obsidian", "plugins", "codex-echoink-lite", "raw", "legacy.txt");
   await mkdir(path.dirname(currentRawPath), { recursive: true });
   await writeFile(currentRawPath, "current raw text", "utf8");
-  assert.equal(await readRawText(legacyRawVault, "raw/legacy.txt", "codex-echoink"), "current raw text");
+  assert.equal(await readRawText(legacyRawVault, "raw/legacy.txt", "codex-echoink-lite"), "current raw text");
 } finally {
   await rm(legacyRawVault, { recursive: true, force: true });
 }
@@ -982,14 +982,14 @@ assert.equal(vaultFile.name, "a.md");
 const relativeVaultFile = normalizeProcessFileRef("notes/a.md", "/vault", "/vault");
 assert.equal(relativeVaultFile.kind, "vault");
 assert.equal(relativeVaultFile.path, "notes/a.md");
-assert.equal(relativeVaultFile.absolutePath, path.normalize("/vault/notes/a.md"));
+assert.equal(relativeVaultFile.absolutePath, path.resolve("/vault", "notes/a.md"));
 const relativeExternalFile = normalizeProcessFileRef("src/a.ts", "/vault", "/tmp/workspace");
 assert.equal(relativeExternalFile.kind, "external");
-assert.equal(relativeExternalFile.path, path.normalize("/tmp/workspace/src/a.ts"));
-assert.equal(relativeExternalFile.absolutePath, path.normalize("/tmp/workspace/src/a.ts"));
+assert.equal(relativeExternalFile.path, path.resolve("/tmp/workspace", "src/a.ts"));
+assert.equal(relativeExternalFile.absolutePath, path.resolve("/tmp/workspace", "src/a.ts"));
 const externalFile = normalizeProcessFileRef("/tmp/out.txt", "/vault");
 assert.equal(externalFile.kind, "external");
-assert.equal(externalFile.path, "/tmp/out.txt");
+assert.equal(externalFile.path, path.normalize("/tmp/out.txt"));
 const refs = extractProcessFileRefs("sed -n '1,20p' src/ui/codex-view.ts && rg foo docs/sample.md", "/vault");
 assert.deepEqual(
   refs.map((item) => item.path),
@@ -1255,7 +1255,13 @@ const writableCodexKnowledgeOptions = buildCodexKnowledgeTurnOptions({
 });
 assert.equal(writableCodexKnowledgeOptions.model, "gpt-5.5");
 assert.equal(writableCodexKnowledgeOptions.reasoning, "xhigh");
-assert.deepEqual(writableCodexKnowledgeOptions.writableRoots, ["/vault/raw/index.md", "/vault/wiki", "/vault/outputs", "/vault/inbox", "/vault/projects"]);
+assert.deepEqual(writableCodexKnowledgeOptions.writableRoots, [
+  path.join("/vault", "raw/index.md"),
+  path.join("/vault", "wiki"),
+  path.join("/vault", "outputs"),
+  path.join("/vault", "inbox"),
+  path.join("/vault", "projects")
+]);
 const rawMoveRewrite = [{ from: "raw/articles/GitHub项目收集", to: "raw/articles/github-trending", kind: "directory" as const }];
 assert.deepEqual(
   diffRawSnapshot(
@@ -2099,16 +2105,19 @@ const codexAppCommand = "/Applications/Codex.app/Contents/Resources/codex";
 assert.equal(resolveCodexCommand("", {
   home: "/Users/demo",
   envPath: "",
+  platform: "darwin",
   exists: (candidate) => candidate === codexAppCommand
 }), codexAppCommand);
 assert.equal(resolveCodexCommand("~/bin/codex", {
   home: "/Users/demo",
   envPath: "",
+  platform: "darwin",
   exists: (candidate) => candidate === "/Users/demo/bin/codex"
 }), "/Users/demo/bin/codex");
 assert.equal(resolveCodexCommand("", {
   home: "/Users/demo",
   envPath: "/custom/bin",
+  platform: "darwin",
   exists: (candidate) => candidate === "/custom/bin/codex"
 }), "/custom/bin/codex");
 assert.equal(resolveCodexCommand("", {
@@ -2122,11 +2131,13 @@ assert.equal(resolveCodexCommand("", {
 assert.equal(detectOpenCodeCommand("~/bin/opencode", {
   home: "/Users/demo",
   envPath: "",
+  platform: "darwin",
   exists: (candidate) => candidate === "/Users/demo/bin/opencode"
 }), "/Users/demo/bin/opencode");
 assert.equal(detectOpenCodeCommand("", {
   home: "/Users/demo",
   envPath: "/custom/bin",
+  platform: "darwin",
   exists: (candidate) => candidate === "/custom/bin/opencode"
 }), "/custom/bin/opencode");
 assert.equal(detectOpenCodeCommand("", {
@@ -2763,8 +2774,8 @@ try {
   assert.ok(target.samplePaths.includes("journal/daily/2026-05/2026-05-09-周六.md"));
   assert.ok(target.templateDirectories.includes("journal/monthly/2026"));
   assert.equal(target.evidenceWindow.label, "2026-05-18 00:00 - 2026-05-19 06:00");
-  assert.ok(target.codexSessionGlobs.some((item) => item.endsWith("/2026/05/18/*.jsonl")));
-  assert.ok(target.codexSessionGlobs.some((item) => item.endsWith("/2026/05/19/*.jsonl")));
+  assert.ok(target.codexSessionGlobs.some((item) => item.replace(/\\/g, "/").endsWith("/2026/05/18/*.jsonl")));
+  assert.ok(target.codexSessionGlobs.some((item) => item.replace(/\\/g, "/").endsWith("/2026/05/19/*.jsonl")));
   await ensureJournalTargetFolders(journalVault, target);
   assert.equal(await fileExists(path.join(journalVault, "journal", "daily", "2026-05")), true);
   assert.equal(await fileExists(path.join(journalVault, "journal", "weekly")), true);
@@ -2780,7 +2791,7 @@ try {
   assert.ok(journalPrompt.includes("只做增量更新"));
   assert.ok(journalPrompt.includes("2026-05-18 00:00 - 2026-05-19 06:00"));
   assert.ok(journalPrompt.includes("不要再使用 00:00-02:30 旧口径"));
-  assert.ok(journalPrompt.includes("2026/05/19/*.jsonl"));
+  assert.ok(journalPrompt.replace(/\\/g, "/").includes("2026/05/19/*.jsonl"));
   const openCodeJournalPrompt = buildKnowledgeBaseJournalPrompt({
     vaultPath: journalVault,
     userRequest: "写一下今天的日记。",

@@ -2,8 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import type { ChatMessage, CodexForObsidianSettings } from "../settings/settings";
 
-export const CURRENT_PLUGIN_ID = "codex-echoink";
-export const LEGACY_PLUGIN_IDS = ["obsidian-codex"];
+export const CURRENT_PLUGIN_ID = "codex-echoink-lite";
+export const LEGACY_PLUGIN_IDS = ["codex-echoink", "obsidian-codex"];
 export const RAW_TEXT_THRESHOLD = 30_000;
 export const LARGE_MESSAGE_THRESHOLD = 80_000;
 export const RAW_PREVIEW_HEAD = 12_000;
