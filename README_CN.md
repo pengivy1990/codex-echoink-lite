@@ -1,457 +1,148 @@
-<a href="https://github.com/AKin-lvyifang/codex-echoink">
-  <img width="1024" alt="Codex EchoInk 0.7.2 任务队列和输入菜单海报，展示 3 个稳定性更新。" src="docs/images/codex-echoink-turn-queue-v0.7.2.png">
-</a>
+# Codex EchoInk Lite
 
-<h1 align="center">Codex EchoInk</h1>
+Codex EchoInk Lite 是一个 Obsidian 桌面端插件，用来在 vault 内使用 Codex，但移除了原版 EchoInk 的知识库自动化功能。
 
-<p align="center">
-  <a href="#功能特性">功能特性</a> ·
-  <a href="#为什么叫-echoink">命名</a> ·
-  <a href="#更新说明">更新说明</a> ·
-  <a href="#安装">安装</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#隐私与权限">隐私与权限</a> ·
-  <a href="#截图">截图</a> ·
-  <a href="#本地开发">本地开发</a> ·
-  <a href="#使用要求">使用要求</a> ·
-  <a href="#许可证">许可证</a> ·
-  <a href="README.md">English</a>
-</p>
+Lite 版本保留日常 Agent 工作流：侧栏聊天、选择工作区、附加笔记和文件、查看过程卡片、排队后续任务、对选中文字执行写作动作，以及生成本地 Agent 对话复盘。
 
-<p align="center">
-  <a href="https://github.com/AKin-lvyifang/codex-echoink/releases/latest">
-    <img src="https://img.shields.io/badge/platform-Obsidian_Desktop-7C3AED?style=flat-square&logo=obsidian&logoColor=white" alt="平台：Obsidian 桌面端">
-    <img src="https://img.shields.io/badge/version-v0.7.2-0EA5E9?style=flat-square" alt="版本 v0.7.2">
-    <img src="https://img.shields.io/badge/license-MIT-10B981?style=flat-square" alt="MIT 开源许可证">
-    <img src="https://img.shields.io/badge/language-English_%2B_%E4%B8%AD%E6%96%87-F59E0B?style=flat-square" alt="英文和中文 README">
-  </a>
-</p>
+[English README](README.md)
 
-<p align="center">
-  <a href="https://github.com/AKin-lvyifang/codex-echoink/releases/download/0.7.2/codex-echoink-0.7.2.zip"><strong>下载 v0.7.2</strong></a>
-  ·
-  <a href="https://github.com/AKin-lvyifang/codex-echoink/releases/latest">最新 Release</a>
-</p>
+## Lite 版本包含什么
 
----
+- 基于本机 Codex CLI app-server 的 Obsidian 侧栏聊天。
+- 会话级工作区：普通聊天只在你选择的文件夹里运行。
+- 支持给单轮任务附加笔记和文件。
+- 支持 Agent / Plan 模式、思考强度、速度、权限和模型选择。
+- 过程时间线：展示思考、命令、文件改动、工具调用和被处理文件。
+- 普通聊天会话的任务队列。
+- 当前 vault 的 Codex 插件、MCP server、Skill 开关管理。
+- 可选配置 OpenAI Responses API 兼容 Provider。
+- 选中文字写作动作：改写、扩写、续写、翻译成英文。
+- Agent 对话周报，输出 Markdown 和 HTML。
+- 更适合 Windows 的 Codex/OpenCode 可执行文件检测。
 
-<a id="功能特性"></a>
-## 功能特性
+## 已移除什么
 
-### 首次启动向导
+这个 fork 明确移除了知识库产品界面：
 
-<img width="1024" alt="Codex EchoInk 首次启动向导会在 Start 前检测 Codex CLI、Codex 登录态、OpenCode、server 和模型。" src="docs/images/codex-echoink-setup-guide-v0.6.0.png">
+- 没有常驻“知识库”频道。
+- 没有 `/ask`、`/init`、`/check`、`/maintain`、`/outputs`、`/journal`、`/inbox`、`/history` 等知识库命令。
+- 没有 LLM Wiki 初始化和维护流程。
+- 没有 Raw/Wiki/Inbox 仪表盘。
+- 没有知识库定时维护。
+- 没有知识库周报。
 
-- 开始使用前先检测 Codex CLI、Codex 登录态、OpenCode CLI、OpenCode server、模型和 Agent。
-- 缺少必要环境时，优先显示缺失项、安装命令、复制按钮和官方文档入口。
-- 用户安装或登录后点击 `重新检测`，阻断项清除后才显示 `Start`。
-- `Start` 只打开 EchoInk 侧栏并记录 setup 完成状态，不会自动发送消息，也不会自动跑知识库任务。
-- 整个安装过程保持显式：不静默安装，不做意外后台 Agent 工作。
+为了方便和上游代码比较、后续维护，源码里仍保留了一些内部模块；但 Lite 插件不会注册或展示知识库 UI。
 
-### 会话级 Codex 工作区
-
-- 在 Obsidian 侧栏中打开 Codex。
-- 普通会话需要先选择一个文件夹作为工作区。
-- 附加笔记只作为本轮上下文，不会把整个 Vault 变成工作区。
-- 知识库频道才默认绑定当前 Vault，用来维护 Raw、Wiki、Outputs 和 Inbox。
-- 让 Codex 读取文件、查看文件夹、修改文档、执行本地命令。
-- 不需要在 Obsidian 和外部聊天窗口之间来回切换。
-
-### Agent 式过程时间线
-
-- 将思考、命令、文件编辑、MCP 调用和上下文用量渲染成可读过程卡片。
-- 被处理的文件会显示为文件 chip，vault 内文件可回到 Obsidian 打开。
-- 大输出和原始详情默认折叠，避免对话被日志淹没。
-- 支持 Agent / Plan 模式、模型选择、思考强度、速度和文件权限模式。
-
-### 任务队列
-
-<img width="1024" alt="Codex EchoInk 任务队列和输入菜单展示 3 个队列入口稳定性更新。" src="docs/images/codex-echoink-turn-queue-v0.7.2.png">
-
-- 当前 Agent 任务还在跑时，可以继续把后续任务加入队列。
-- 队列按会话隔离，普通对话和知识库频道互不混用。
-- 入队时会锁定文本、附件、Skill、模型、权限、模式和工作区。
-- 输入框上方显示排队卡片，未执行任务可以删除，也可以拖动改顺序。
-- 当前任务成功后才自动执行下一条；停止或失败后队列暂停，等你手动继续。
-- `/ask`、`/maintain`、`/journal` 等知识库命令会串行执行，避免并发污染上下文。
-
-### 知识库自动化运维
-
-<img width="1024" alt="Codex EchoInk 知识库维护会保护 Raw 原始资料，并执行 ingest、normalize、wiki 和 report 工作流。" src="docs/images/codex-echoink-knowledge-maintenance-v0.6.0.png">
-
-- 新增常驻 `知识库` 频道，用来维护当前打开的 Obsidian vault。
-- 聊天框是主入口：输入 `/init`、`/ask`、`/check`、`/maintain`、`/outputs`、`/journal`、`/inbox`，后面可以继续补充你的要求。
-- 支持 LLM Wiki 初始化向导：先预览目录、规则文件和已有笔记分流建议，发送 `/init confirm` 后才创建模板。
-- 支持 `/ask` 只读问答：先检索 Wiki，再把 Journal / Outputs 作为背景依据，并区分 Vault 依据和外部/模型补充。
-- 支持 `/journal` 写日记：按当前 `journal/` 体系自动写入 daily 月份目录，并沿用最近日记格式；当天窗口为目标日 `00:00` 到次日 `06:00` 前，Codex CLI 读取 Codex sessions，OpenCode API 读取 OpenCode 聊天记录。
-- 知识库频道只保留最近有记录的一天；更早聊天按天保存到插件 `history/` 数据目录，并通过 `/history` 查看。
-- Codex CLI 知识库任务会展示与普通 Agent 对话一致的过程卡片：思考、命令、文件改动、工具调用和最终结果。
-- 知识库频道顶部状态面板升级为健康仪表盘：默认展示规则文件、Raw/Wiki/Inbox 数量和健康状态，展开后展示 Wiki 一级目录表、Raw/Inbox 表和年度体检热力图。
-- 默认读取 `LLM-WIKI.md` 作为知识库规则真源；`AGENTS.md` 只保留 Agent 运行层背景。
-- 可选推荐 [`codex-memory-lite`](https://github.com/AKin-lvyifang/codex-memory-lite) 来增强跨会话长期记忆；由你的 Agent 安装这个 Skill，并在工作区运行 bootstrap，插件不内置这套 Skills，也不会修改你的 `AGENTS.md`。
-- 支持把公众号、网页、文本资料先收进 Raw Sources。
-- 现有 Raw 正文保持只读，再把结构化结果写入 Wiki、Outputs、Journal 和 tracker。
-- `/maintain` 会按 ingest、结构整理和 lint 工作流执行，并由插件侧校验保护 Raw 原始正文。
-- 支持手动运行，也支持 Obsidian 打开时的每日维护。
-
-### 复盘周报
-
-- 设置页新增 `复盘`，默认关闭自动任务。
-- 可分别启用 `知识库周报` 和 `Agent 对话周报`。
-- 默认每周日 21:00 生成；错过后下次打开 Obsidian 自动补跑。
-- 周报写入 `outputs/obsidian-weekly-review/`，同时生成 Markdown 和同名 HTML。
-- HTML 使用固定看板模板，只替换数据，并通过 EchoInk 内置预览打开。
-
-### 本地优先集成
-
-- 复用本机 Codex CLI 登录状态。
-- 默认不要求保存 OpenAI API key。
-- 可选配置 OpenAI Responses API 兼容的自定义 Provider，并为同一个 Provider 保存多个模型。
-- 支持为插件启动的 Codex 子进程配置本地代理。
-- 插件、MCP、Skills 开关只作用于当前 vault，不改 Codex 全局配置。
-- 当前 vault 的插件、MCP、Skills 开关支持搜索；长路径和长描述会自动省略，右侧勾选框保持可见可点。
-
-### OpenCode API 模式
-
-- 保留原来的 Codex CLI 模式，适合复用本机 Codex 登录态。
-- 新增 OpenCode API 模式，适合用本机 OpenCode 做知识库任务。
-- 可检测或连接 OpenCode server，刷新可用模型，并选择当前 OpenCode 模型。
-- 可刷新并选择 OpenCode Agent，让不同知识库工作流使用不同 Agent 配置。
-
-### 写作上下文 Harness
-
-- 在编辑区对选中文字执行改写、扩写、续写和翻译成英文。
-- 支持 `快速`、`质量`、`严格` 三档写作质量模式。
-- 用可见的“文章理解”替代隐藏后台摘要，不再偷偷抢链路。
-- 侧栏写作上下文面板会展示当前笔记、模型、理解状态和结构化文章理解。
-- 小幅连续改写、扩写、续写或翻译会复用已有文章理解，避免每次都重新理解全文。
-- 返回灰色候选，按 `Enter` 接受，按 `Esc` 取消。
-
-这个功能仍处于实验阶段，默认关闭；但 v0.3.0 已经把它升级成更完整、可见、可控的写作流程。
-
-<a id="为什么叫-echoink"></a>
-## 为什么叫 EchoInk
-
-Codex EchoInk 的本质是：将“墨水（Ink，记录）”凝聚成“古抄本（Codex，知识库）”，并在未来产生“回响（Echo，灵感激活）”。
-
-- `Ink` 是记录：笔记、摘录、草稿、资料和对话。
-- `Codex` 是知识库：结构化 wiki、索引、报告和可追溯来源。
-- `Echo` 是激活：知识库问答、维护任务、写作辅助，以及未来的灵感触发。
-
-它对应 Obsidian 的核心链路：先记录，再整理，最后被自己的知识重新启发。
-
-<a id="更新说明"></a>
-## 更新说明
-
-### v0.7.2
-
-**稳定性更新：** 任务队列和输入菜单的收起行为更可控。
-
-**更新内容：**
-
-- 点击输入区里非 Skill 菜单、非知识库命令菜单的位置时，会收起输入菜单。
-- 点击 Skill 菜单或知识库命令菜单本身时，不会误关闭菜单。
-- 补充输入菜单收起逻辑的单元测试，降低队列入口交互回归风险。
-
-### v0.7.1
-
-**稳定性更新：** 任务队列在成功、失败、停止和知识库任务并发场景下更可控。
-
-**更新内容：**
-
-- 任务成功后，只有队列里还有下一条才继续执行。
-- 任务失败或手动停止后，队列会暂停并保留剩余任务，等待手动继续。
-- 普通任务、知识库任务或队列启动中时，不会并发启动下一条排队任务。
-- 拖动队列卡片时，事件只留在队列区域，不会误触发输入框附件拖放。
-
-### v0.7.0
-
-**新功能：** 普通对话和知识库频道都支持任务队列。
-
-**更新内容：**
-
-- 输入框上方新增会话级队列。
-- 当前任务运行中，输入框有内容时，主按钮变成 `入队发送`。
-- 当前任务运行中，输入框为空时，主按钮仍然是停止当前任务。
-- 队列项会锁定入队时的文本、附件、Skill、模型、权限、模式和工作区。
-- 任务成功后自动执行下一条。
-- 任务失败或手动停止后，队列暂停并保留剩余任务，可手动继续。
-- `/ask`、`/maintain`、`/journal` 等知识库命令通过队列串行执行。
-
-**使用方法：**
-
-1. 先发送一个普通对话或知识库命令。
-2. 当前任务还在跑时，继续输入下一条任务。
-3. 点击 `入队发送`。
-4. 在输入框上方调整顺序或删除未执行任务。
-5. 如果任务停止或失败，点击 `继续队列` 恢复后续任务。
-
-### v0.6.0
-
-**启动向导与知识库维护更新：** 新增首次启动环境检测、重新检测和明确的 `Start` 入口，同时强化知识库维护边界。
-
-**新功能：**
-
-- 设置页新增首次启动向导，检测 Codex CLI、Codex 登录态、OpenCode CLI、OpenCode server、模型和 Agent。
-- 缺少必要运行环境时，会显示安装命令、复制按钮和官方文档入口。
-- 新增 `重新检测`，可重新探测 CLI 路径、刷新 Codex 登录态，并在需要时连接或启动 OpenCode。
-- 新增 `Start` 作为明确完成步骤。点击后只打开 EchoInk 侧栏，不自动发送消息，也不自动跑知识库任务。
-
-**修复与维护：**
-
-- Codex CLI 和 OpenCode CLI 自动探测补充 Windows 常见安装路径。
-- 知识库历史升级为按天归档，并在设置页提供索引、导出和压缩工具。
-- 知识库维护不再让 Agent 直接改写 Raw 原始正文；raw 路径归一由插件侧校验处理。
-- 优化知识库维护报告、dashboard 状态、本地笔记链接和历史入口位置。
-
-### v0.5.2
-
-**知识库工作流与 Windows 诊断更新：** 新增周报复盘，优化 `/journal`，让知识库运行过程更可见，并修复容易触发 Windows WebSocket 失败的 `gpt-5.5` 默认模型问题。
-
-**新功能：**
-
-- 新增知识库周报和 Agent 对话周报，支持定时或手动生成，并输出 Markdown + HTML 到 `outputs/obsidian-weekly-review/`。
-- 新增 EchoInk 内置 HTML 预览，用来打开生成的周报。
-- 知识库频道新增 `/week` 和 `/week agent` 快捷命令。
-- `/journal` 改为写入当前 `journal/daily/YYYY-MM/YYYY-MM-DD-周X.md` 结构，自动创建缺失的 journal 目录，并固定使用目标日 `00:00` 到次日 `06:00` 前作为工作窗口。
-- 知识库后端使用 OpenCode API 时，`/journal` 会读取 OpenCode 聊天记录作为当天证据。
-- `/ask` 的本地依据从 `wiki/` 扩展到 `wiki/`、`journal/` 和 `outputs/`，并带上来源集合、引用片段、证据强度和命中原因。
-- 设置页新增中文 / English 显示语言切换。
-
-**修复：**
-
-- Codex CLI 默认模型改为 `自动`；旧用户保存的 `gpt-5.5` 默认值会迁移为 `自动`。
-- 移除知识库任务和 Plan 模式里残留的 `gpt-5.5` 硬编码兜底。
-- 新增 WebSocket、代理拒绝、CLI 缺失、超时和 app-server 退出的详细诊断。
-- README 增加 Windows `responses_websocket` / `os error 10061` 排障说明。
-- 复盘设置页精简为确认后生成，并显示更清楚的输出路径。
-- Codex CLI 知识库任务会进入普通过程时间线，思考、命令、文件改动和最终结果都在同一条链路里展示。
-- 知识库频道里的普通输入默认按普通 Agent 对话处理；只有显式 `/ask`、`/query`、`/问`、`/查询` 才触发知识库问答。
-- 知识库频道里的普通 Agent 对话运行中，主按钮会停止当前对话，不再误触发知识库任务取消。
-- 知识库失败信息保留更完整的 app-server、JSON-RPC、OpenCode 和 turn 错误细节，方便排查。
-- 知识库回复里的本地笔记路径和报告路径会渲染成可点击笔记链接。
-
-### v0.5.1
-
-**社区审核修复版：** 移除 `manifest.json` 描述里冗余的 `Obsidian` 字样，并删除旧的 `main` manifest 字段，满足社区自动检查。
-
-### v0.5.0
-
-**社区上架准备版：** 插件正式更名为 `Codex EchoInk`，社区插件 id 改为 `codex-echoink`，并补齐 Obsidian 审核需要的隐私和权限说明。
-
-**更新内容：**
-
-- 插件从 `Codex for Obsidian` / `obsidian-codex` 更名为 `Codex EchoInk` / `codex-echoink`。
-- 安装路径、Release 链接、打包产物和公开仓库引用都切换到新名称。
-- 兼容旧手动安装版放在 `.obsidian/plugins/obsidian-codex/raw` 下的大型原文缓存。
-- 新增隐私与权限说明，覆盖 Codex CLI、OpenCode、模型服务、自定义 API key 和知识库写入边界。
-- 准备社区安装所需 Release 资产：`main.js`、`manifest.json`、`styles.css` 和 `codex-echoink-0.5.0.zip`。
-
-### v0.4.1
-
-**新功能：** 知识库频道增强，让提问、体检可视化和能力开关更好用。
-
-**更新内容：**
-
-- 新增 `/ask` 只读问答。它会先检索 `wiki/` 里的相关笔记，把命中的笔记作为上下文，再要求 Agent 区分“来自 Vault 的依据”和“补充信息 / 推断”。
-- 当前行为下，知识库只读问答必须显式使用 `/ask`；普通自然语言会按普通 Agent 对话处理。
-- 知识库健康热力图从最近短周期升级为 GitHub 风格年度视图，带月份、星期、成功和失败状态。
-- Codex CLI 模式下，知识库频道底部可以直接选择模型和思考强度；知识库任务不再固定使用同一个强度。
-- 当前 vault 的能力管理页新增搜索栏，`插件`、`MCP`、`Skills` 三个标签都可以搜名称、id/路径、元信息和描述；多个词会同时匹配。
-- 修复 Skills 等长文本把列表撑太宽的问题：名称、路径和描述写不下时用省略号，右侧勾选框不会被挤出去。
-- 默认知识库规则文件保持为 `LLM-WIKI.md`，`AGENTS.md` 仍作为兼容选项和运行层背景。
-
-**使用方法：**
-
-1. 打开 Codex 侧栏里的 `知识库` 频道。
-2. 需要查询知识库时输入 `/ask 你的问题`。
-3. 使用 Codex CLI 模式时，在输入框右下角选择模型和思考强度。
-4. 展开知识库健康仪表盘，查看年度体检热力图。
-5. 进入插件设置的当前 vault 能力管理，在 `插件`、`MCP` 或 `Skills` 标签下搜索后再勾选。
-
-### v0.4.0
-
-**新功能：** 知识库自动化运维，用来在 Obsidian 里维护当前 vault。
-
-**更新内容：**
-
-- 新增绑定当前 vault 的常驻知识库频道。
-- 新增命令模板：`/check`、`/maintain`、`/outputs`、`/journal`、`/inbox`。
-- 新增公众号、网页和文件收藏入口，把资料先收进 Raw Sources。
-- 新增知识库操作指南文件设置。默认 `LLM-WIKI.md`，也可以改成自定义 Markdown 文件。
-- 设置页新增 `codex-memory-lite` 可选推荐，用于需要长期记忆的知识库维护工作流。
-- 新增 OpenCode 模型选择和 OpenCode Agent 选择。
-- 新增编辑区选中文字翻译成英文。
-- 优化知识库设置页对齐、运行状态说明和规则文件选择。
-- 保留安全边界：不自动改写、删除或归档已有 Raw 正文。
-
-**使用方法：**
-
-1. 打开 Codex 侧栏里的 `知识库` 频道。
-2. 在设置页选择知识库后端：`Codex CLI` 或 `OpenCode API`。
-3. 如果使用 OpenCode 模式，先在本机安装 OpenCode，再刷新并选择模型和 Agent。
-4. 新 vault 可先输入 `/init` 预览初始化方案；确认无误后输入 `/init confirm`。
-5. 通过顶部健康仪表盘查看规则、Raw/Wiki/Inbox 数量、风险原因、目录更新和最近 `/check` 记录。
-6. 在知识库频道输入 `/check 断链检查`、`/maintain 处理新增 raw`、`/outputs 整理本周输出`。
-7. 用快捷入口收藏公众号、网页或文件资料。
-
-### v0.3.0
-
-**新功能：** 写作上下文 Harness，用于编辑区改写、扩写和续写。
-
-**更新内容：**
-
-- 新增 `快速`、`质量`、`严格` 三档写作质量模式。
-- 新增侧栏可见的写作上下文面板。
-- 新增结构化文章理解：主题、受众、写作目的、文章结构、关键事实、风格特征、禁止编造、局部写作建议。
-- 新增文章理解软复用：小幅连续编辑后复用已有理解，不再每次重新理解全文。
-- 新增严格模式审校：候选生成后再检查事实、风格、衔接和 Markdown。
-- 保留灰色候选闭环：`Enter` 确认，`Esc` 取消。
-- 文章理解不会进入普通聊天记录。
-
-**使用方法：**
-
-1. 在插件设置里开启写作操作。
-2. 选择默认写作质量：`快速`、`质量` 或 `严格`。
-3. 在编辑区选中文字，运行 `改写`、`扩写` 或 `续写`。
-4. 点击侧栏顶部 `写作` 状态，查看或刷新文章理解。
-5. 按 `Enter` 接受灰色候选，或按 `Esc` 取消。
-
-### v0.2.0
-
-**Bug 修复：** 修复 Codex 账号重新登录后，插件因为找不到 Codex Desktop 内置 CLI 而报 `spawn codex ENOENT` 的问题；设置页新增“刷新登录状态”按钮。
-
-**实验功能：** 编辑区选中文字后可执行改写、扩写、续写，并在原地显示候选。该功能仍处于实验阶段，默认关闭，不成熟，不建议日常稳定使用。
-
-**测试方法：**
-
-1. 在插件设置里开启写作操作。
-2. 在编辑区选中文字，右键选择 `改写`、`扩写` 或 `续写`。
-3. 按 `Enter` 接受灰色候选，或按 `Esc` 取消。
-4. 先在非关键笔记里测试。
-
-### v0.1.2
-
-**新功能：** 公开发布内容保护，GitHub 仓库只保留安装和使用必要内容。
-
-**使用方法：**
-
-1. 下载最新 Release 安装包。
-2. 安装 `codex-echoink` 插件文件夹。
-3. 直接使用插件，不需要阅读内部项目文档。
-
-### v0.1.1
-
-**新功能：** 在 Codex 输入框里直接粘贴微信截图或系统截图。
-
-**使用方法：**
-
-1. 截图。
-2. 点击 Codex 输入框。
-3. 按 `Command+V`，然后发送。
-
-<a id="安装"></a>
 ## 安装
 
-1. 使用 Codex CLI 模式时，先安装并登录 Codex CLI。
-2. 如果要使用 OpenCode API 模式，额外在本机安装 OpenCode。
-3. 在 [最新 Release](https://github.com/AKin-lvyifang/codex-echoink/releases/latest) 下载 [`codex-echoink-0.7.2.zip`](https://github.com/AKin-lvyifang/codex-echoink/releases/download/0.7.2/codex-echoink-0.7.2.zip)。
-4. 解压后得到 `codex-echoink` 文件夹。
-5. 放到你的 vault 插件目录：
+下载最新版本：
 
-```text
-<vault>/.obsidian/plugins/codex-echoink/
-```
+[Codex EchoInk Lite v0.7.2](https://github.com/pengivy1990/codex-echoink-lite/releases/tag/v0.7.2)
 
-6. 重启 Obsidian，在第三方插件里启用 `Codex EchoInk`。
+手动安装：
 
-插件文件夹里应包含：
+1. 在你的 vault 里创建目录：
 
-```text
-codex-echoink/
-  main.js
-  manifest.json
-  styles.css
-```
+   `.obsidian/plugins/codex-echoink-lite/`
 
-<a id="快速开始"></a>
+2. 把 release 里的这三个文件复制进去：
+
+   - `main.js`
+   - `manifest.json`
+   - `styles.css`
+
+3. 重启 Obsidian。
+4. 在第三方插件里启用 `Codex EchoInk Lite`。
+
+也可以下载 release 里的 `codex-echoink-lite-0.7.2.zip`，解压到 `.obsidian/plugins/`。
+
+## 使用要求
+
+- Obsidian 桌面端。
+- 已安装并登录 Codex CLI。
+- Codex CLI 支持的 Windows、macOS 或 Linux。
+- 可选：如果需要 OpenCode 相关检测和配置字段，可安装 OpenCode CLI。
+
+在 Windows 上，Lite 版本会优先寻找真实 exe：
+
+- Codex: `@openai/codex-win32-x64/.../codex.exe`
+- OpenCode: `opencode-ai/bin/opencode.exe`
+
+这样可以避开 Obsidian/Electron 里启动 npm `.cmd` shim 时可能出现的 `spawn EINVAL`。
+
 ## 快速开始
 
-1. 从 Ribbon 图标或命令面板打开 Codex 侧栏。
-2. 在普通会话底部选择一个文件夹作为工作区。
-3. 让 Codex 检查、总结、改写或管理该工作区里的文件。
-4. 需要时附加笔记、文件、图片、skills 或 MCP 工具；附件只作为上下文。
-5. 通过过程卡片查看命令、编辑、上下文用量和结果证据。
-6. 需要维护知识库时，打开 `知识库` 常驻频道。
-7. 新 vault 先用 `/init` 预览初始化方案；已有结构的 vault 先用 `/check` 做安全体检，再按需要用 `/ask` 提问、`/maintain` 维护，或用 `/outputs` 写入结构化知识。
+1. 在 Obsidian 设置里启用 `Codex EchoInk Lite`。
+2. 从左侧 ribbon 或命令面板打开 Codex 侧栏。
+3. 新建或选择一个聊天会话。
+4. 按提示选择工作区文件夹。
+5. 发送消息，按需要附加笔记或文件，让 Codex 在该工作区内执行任务。
 
-<a id="故障排查"></a>
-## 故障排查
+当前任务运行时，可以继续输入下一条并加入队列。队列按当前聊天会话隔离，并且一次只运行一个任务。
 
-### Windows WebSocket 或 `os error 10061`
+## 写作动作
 
-如果 Codex CLI 日志里出现 `responses_websocket`、`wss://chatgpt.com/backend-api/codex/responses`、`actively refused` 或 `os error 10061`，通常是 Codex CLI 的 ChatGPT 登录态 WebSocket 连接被系统、代理或网络拒绝。
+在设置里启用写作功能后，可以通过编辑器命令处理选中文字。
 
-可以按这个顺序处理：
+支持动作：
 
-1. 把插件默认模型设为 `自动`，或手动选择非 `gpt-5.5` 模型。
-2. 如果当前网络需要本地代理，在插件设置里启用本地代理，并填写例如 `http://127.0.0.1:7890`。
-3. 在设置页重连 Codex，或重启 Obsidian。
-4. 如果仍失败，请提供插件新的详细错误和脱敏后的 Codex CLI 日志。
+- 改写选中文字。
+- 扩写选中文字。
+- 基于选中文字续写。
+- 翻译选中文字为英文。
 
-<a id="隐私与权限"></a>
+质量模式：
+
+- 快速
+- 质量
+- 严格
+
+写作动作可以显示行内候选文本，按 `Enter` 接受，按 `Esc` 取消。
+
+## Agent 对话复盘
+
+设置页里的“复盘”可以生成 Agent 对话周报。
+
+Lite 只保留 Agent 对话复盘。由于知识库功能不属于这个 fork，知识库周报已禁用。
+
+输出会写入配置的 `outputs` 目录，同时生成 Markdown 和 HTML。
+
 ## 隐私与权限
 
-- Codex EchoInk 仅支持桌面端，因为它会调用本机命令行工具。
-- Codex CLI 模式复用本机 Codex CLI 登录态，可能把你选择的 prompt、附件和文件上下文发送给 Codex 配置的模型服务。
-- OpenCode API 模式连接本机或用户配置的 OpenCode server；插件可以启动或停止 `opencode serve`，但不会静默安装 OpenCode。
-- 自定义 API Provider 的 key 会保存在本机 Obsidian 插件数据中，只建议在可信设备上使用。
-- 插件默认不会上传整个 vault。普通会话必须先选择工作区文件夹，附加笔记只作为当前轮上下文。
-- 知识库管理任务会保持 Raw 正文只读，只更新索引或 tracker；普通 Agent 对话中，Raw 文件整理按你的明确指令和当前权限执行。
+Codex EchoInk Lite 会从 Obsidian 启动本地子进程：
 
-<a id="截图"></a>
-## 截图
+- Codex CLI app-server 用于聊天和 Agent 任务。
+- 可选 OpenCode CLI 检测和配置。
 
-![Codex EchoInk 任务队列和输入菜单](docs/images/codex-echoink-turn-queue-v0.7.2.png)
+使用 Codex 登录态时，默认不需要在插件里保存 OpenAI API key。如果你配置自定义 Provider，相关信息会保存在当前 vault 的插件数据文件中。
 
-![Codex EchoInk 知识库自动化流程](docs/images/codex-echoink-knowledge-usage-v0.5.0.png)
+插件可以让 Codex 在你选择的工作区内读取、编辑和执行命令。发送任务前请确认权限模式。
 
-![Codex EchoInk 侧栏演示](docs/images/codex-echoink-vault-answer.png)
-
-<a id="本地开发"></a>
 ## 本地开发
 
 ```bash
 npm install
-npm run test
 npm run typecheck
 npm run build
 ```
 
-生成可分享安装包：
+生成发布文件：
 
 ```bash
 npm run package
 ```
 
-部署到自己的 Obsidian vault：
+打包脚本会生成：
 
-```bash
-OBSIDIAN_VAULT=/path/to/your/vault npm run deploy
-```
+- `release/codex-echoink-lite/main.js`
+- `release/codex-echoink-lite/manifest.json`
+- `release/codex-echoink-lite/styles.css`
+- `release/codex-echoink-lite-0.7.2.zip`
 
-<a id="使用要求"></a>
-## 使用要求
+## 致谢
 
-- Codex CLI 模式需要先在本机安装并登录 Codex CLI。
-- OpenCode API 模式需要先在本机安装 OpenCode。插件可以连接或启动 OpenCode server，但不会静默安装 OpenCode。
-- Codex CLI 模式下的自定义 API Provider 需要兼容 OpenAI Responses API，例如 `/v1/responses`；只支持 `/v1/chat/completions` 的通用 OpenAI 格式通常不可用。
-- 自定义 API key 会保存在 Obsidian 插件数据里，只建议在可信本机使用。
-- Codex CLI 路径留空时会从 `PATH` 和常见安装目录自动查找；找不到时可在插件设置页手动填写。
+这个 Lite fork 基于 [AKin-lvyifang/codex-echoink](https://github.com/AKin-lvyifang/codex-echoink)。
 
-<a id="许可证"></a>
 ## 许可证
 
-Codex EchoInk 使用 [MIT License](LICENSE) 开源。
-
-在保留版权声明和许可证声明的前提下，你可以按照 MIT License 允许的范围使用、复制、修改、合并、发布、分发、再授权或销售本软件。本软件按“现状”提供，不提供任何形式的担保。
+MIT
