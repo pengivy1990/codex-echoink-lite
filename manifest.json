@@ -1,0 +1,9 @@
+{
+  "id": "codex-echoink-lite",
+  "name": "Codex EchoInk Lite",
+  "version": "0.7.2",
+  "minAppVersion": "1.4.5",
+  "description": "Use Codex CLI or OpenCode for vault chats, writing actions, and local agent work reviews.",
+  "author": "AKin-lvyifang",
+  "isDesktopOnly": true
+}
